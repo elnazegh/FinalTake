@@ -13,13 +13,22 @@ const genreFilter = document.getElementById("genre-filter");
 const mediaTypeFilter = document.getElementById("media-type-filter");
 const sortFilter = document.getElementById("sort-filter");
 let latestSearchRequestId = 0;
+let scrollToInitialResults = false;
+
+function showSearchResults() {
+    searchResultsSection.hidden = false;
+    if (scrollToInitialResults) {
+        scrollToInitialResults = false;
+        searchResultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+}
 
 function renderSearchResults(results) {
     searchResultsGrid.innerHTML = "";
 
     if (results.length === 0) {
         searchResultsGrid.textContent = "No results found.";
-        searchResultsSection.hidden = false;
+        showSearchResults();
         return;
     }
 
@@ -91,7 +100,7 @@ if (posterUrl) {
         searchResultsGrid.appendChild(card);
     });
 
-    searchResultsSection.hidden = false;
+    showSearchResults();
 }
 
 if (searchForm && searchInput) {
@@ -157,7 +166,7 @@ if (searchForm && searchInput) {
             searchResultsGrid.textContent =
                 "Unable to load search results. Please try again.";
 
-            searchResultsSection.hidden = false;
+            showSearchResults();
 
             console.error("Search request failed:", error);
         }
@@ -175,3 +184,14 @@ document.querySelectorAll("[data-browse-type]").forEach((link) => {
         searchForm.requestSubmit();
     });
 });
+
+const requestedMediaType = new URLSearchParams(window.location.search)
+    .get("media_type");
+if (
+    searchForm &&
+    ["movie", "tv", "book", "game"].includes(requestedMediaType)
+) {
+    mediaTypeFilter.value = requestedMediaType;
+    scrollToInitialResults = true;
+    searchForm.requestSubmit();
+}
